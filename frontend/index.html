@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI文本取证系统 - GitHub Dark Dimmed</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+
+    <link rel="shortcut icon" href="logo.png" type="image/png">
+
+</head>
+
+<body>
+
+    <!-- GitHub风格页头 -->
+
+    <header class="github-header">
+
+        <div class="header-content">
+
+            <div class="logo">
+
+                <!-- 使用用户提供的logo.png -->
+
+                <img src="logo.png" alt="AI文本取证系统 Logo" style="width: 32px; height: 32px;">
+
+                <h1>AI文本取证系统</h1>
+
+            </div>
+
+            <div class="search-bar">
+
+                <input type="text" class="search-input" placeholder="搜索历史记录...">
+
+            </div>
+
+            <nav class="nav-links">
+
+                <a href="#" class="nav-link active">检测</a>
+
+                <a href="#" class="nav-link">历史</a>
+
+                <a href="#" class="nav-link settings-btn" id="settingsBtn">
+
+                    <i class="fas fa-cog"></i>
+
+                    设置
+
+                </a>
+
+                <a href="#" class="nav-link">帮助</a>
+
+            </nav>
+
+            <div class="user-actions">
+
+                <button class="btn btn-secondary">
+
+                    <i class="fas fa-plus"></i>
+
+                    导入数据
+
+                </button>
+
+                <button class="btn btn-primary">
+
+                    <i class="fas fa-user-circle"></i>
+
+                    登录
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <main class="container">
+
+        <!-- GitHub风格主内容布局 -->
+
+        <div class="github-main">
+
+            <!-- 左侧边栏 - 参数配置 -->
+
+            <aside class="github-sidebar">
+
+                <div class="sidebar-section">
+
+                    <h3>任务类型 (Task Type)</h3>
+
+                    <div class="mode-selector">
+
+                        <label class="mode-item active">
+
+                            <input type="radio" name="task-type" value="binary" checked hidden>
+
+                            <i class="fas fa-shield-alt"></i>
+
+                            <div class="mode-text">
+
+                                <span class="mode-title">Task A: 二分类检测</span>
+
+                                <span class="mode-desc">判定 Human vs AI</span>
+
+                            </div>
+
+                        </label>
+
+                        <label class="mode-item">
+
+                            <input type="radio" name="task-type" value="multi" hidden>
+
+                            <i class="fas fa-fingerprint"></i>
+
+                            <div class="mode-text">
+
+                                <span class="mode-title">Task B: 多模型溯源</span>
+
+                                <span class="mode-desc">追踪具体生成来源</span>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="sidebar-section">
+
+                    <h3>检测模式 (Mode)</h3>
+
+                    <div class="mode-selector">
+
+                        <label class="mode-item active">
+
+                            <input type="radio" name="detection-type" value="binary" checked hidden>
+
+                            <i class="fas fa-shield-alt"></i>
+
+                            <div class="mode-text">
+
+                                <span class="mode-title">基础检测</span>
+
+                                <span class="mode-desc">快速AI判定</span>
+
+                            </div>
+
+                        </label>
+
+                        <label class="mode-item">
+
+                            <input type="radio" name="detection-type" value="multi" hidden>
+
+                            <i class="fas fa-fingerprint"></i>
+
+                            <div class="mode-text">
+
+                                <span class="mode-title">深度溯源</span>
+
+                                <span class="mode-desc">多模型分析</span>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="sidebar-section">
+
+                    <h3>判定参数 (Param)</h3>
+
+                    <div class="threshold-wrapper">
+
+                        <div class="threshold-header">
+
+                            <span>检测阈值</span>
+
+                            <b id="threshold-num">50%</b>
+
+                        </div>
+
+                        <input type="range" class="github-slider" id="confidence-threshold" min="0" max="100" value="50">
+
+                        <p class="hint-text">概率高于此值时判定为 AI 生成</p>
+
+                    </div>
+
+                </div>
+
+                
+
+                <div class="sidebar-section">
+
+                    <h3>最近取证 (Recent)</h3>
+
+                    <div id="sideHistory" class="history-list">
+
+                        <div class="empty-state">暂无历史记录</div>
+
+                    </div>
+
+                    <a href="#" class="view-all-link">查看全部历史记录 <i class="fas fa-arrow-right"></i></a>
+
+                </div>
+
+                
+
+                <div class="sidebar-section">
+
+                    <h3>系统状态 (Status)</h3>
+
+                    <div class="system-status">
+
+                        <div class="status-item">
+
+                            <i class="fas fa-server"></i>
+
+                            <span>后端服务</span>
+
+                            <span class="status-indicator online"></span>
+
+                        </div>
+
+                        <div class="status-item">
+
+                            <i class="fas fa-brain"></i>
+
+                            <span>模型加载</span>
+
+                            <span class="status-indicator online"></span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+
+            <!-- 右侧主内容区 -->
+
+            <div class="github-content">
+
+                <!-- 多维度输入区 -->
+
+                <div class="github-card">
+
+                    <h2 class="card-title">
+
+                        <i class="fas fa-file-code"></i>
+
+                        多维度输入区
+
+                    </h2>
+
+
+
+                    <!-- 文本输入区 -->
+
+                    <div class="upload-section">
+
+                        <div class="text-input-area">
+
+                            <textarea id="textInput" placeholder="在此粘贴要检测的文本内容..."></textarea>
+
+                        </div>
+
+
+
+                        <!-- 文件上传区域 -->
+
+                        <div class="file-upload-area">
+
+                            <label class="file-upload-label">
+
+                                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+
+                                <div>
+
+                                    <p>拖拽文件到此处或点击上传</p>
+
+                                    <p class="file-info">支持 .txt, .md, .csv 格式文件</p>
+
+                                </div>
+
+                                <input type="file" id="fileUpload" accept=".txt,.md,.csv" multiple style="display: none;">
+
+                            </label>
+
+                        </div>
+
+
+
+                        <!-- 按钮组 -->
+
+                        <div class="button-group">
+
+                            <button class="btn btn-primary" id="runAnalysis">
+
+                                <i class="fas fa-play"></i>
+
+                                开始检测
+
+                            </button>
+
+                            <button class="btn btn-secondary" id="clearInput">
+
+                                <i class="fas fa-trash"></i>
+
+                                Clear
+
+                            </button>
+
+                            <button class="btn btn-secondary" id="saveResults">
+
+                                <i class="fas fa-download"></i>
+
+                                Save Results
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Task A: 检测结果仪表盘 -->
+
+                <div class="github-card" id="results">
+
+                    <h2 class="card-title">
+
+                        <i class="fas fa-chart-dashboard"></i>
+
+                        检测结果仪表盘 (Task A)
+
+                    </h2>
+
+                
+
+                    <div id="loading" style="display: none;">
+
+                        <div class="loader"></div>
+
+                        <p>正在分析文本... 请稍候</p>
+
+                    </div>
+
+                
+
+                    <div style="display: none;">
+
+                        <!-- 结果摘要 - Task A -->
+
+                        <div class="result-summary task-a-result">
+
+                            <!-- Status Badge -->
+
+                            <div class="status-badge" id="statusBadge">
+
+                                <i class="fas fa-check-circle"></i>
+
+                                <span>分析结果</span>
+
+                            </div>
+
+
+
+                            <!-- 置信度仪表盘和统计信息 -->
+
+                            <div class="summary-grid">
+
+                                <div class="summary-item">
+
+                                    <div class="label">AI可能性</div>
+
+                                    <div class="value large-value" id="confidenceValue">0%</div>
+
+                                </div>
+
+                                <div class="summary-item">
+
+                                    <div class="label">检测耗时</div>
+
+                                    <div class="value" id="timeValue">0s</div>
+
+                                </div>
+
+                                <div class="summary-item">
+
+                                    <div class="label">文本长度</div>
+
+                                    <div class="value" id="lengthValue">0字</div>
+
+                                </div>
+
+                                <div class="summary-item">
+
+                                    <div class="label">分析深度</div>
+
+                                    <div class="value" id="depthValue">基础</div>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- 置信度仪表盘 -->
+
+                            <div class="chart-container large-chart">
+
+                                <h3 class="chart-title">置信度分布</h3>
+
+                                <div id="confidenceGauge" style="width: 100%; height: 250px;"></div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- Task B 结果 - 自动展开 -->
+
+                        <div class="result-summary task-b-result" id="taskBResult" style="display: none;">
+
+                            <div class="chart-container">
+
+                                <h3 class="chart-title">AI模型溯源分析</h3>
+
+                                <div id="attributionChart" class="attribution-chart"></div>
+
+                                <div class="model-attribution-info" id="modelAttributionInfo">
+
+                                    <strong>该文本疑似来自：</strong>
+
+                                    <span id="topModel">ChatGPT (80%)</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- 解释结果 - 点击查看 -->
+
+                        <div class="result-summary explanation-result">
+
+                            <button class="btn btn-secondary expand-explanation" id="expandExplanation">
+
+                                <i class="fas fa-eye"></i>
+
+                                查看证据
+
+                            </button>
+
+                            <div id="explanationSection" style="display: none;">
+
+                                <div class="explanation-heatmap">
+
+                                    <h3 class="chart-title">可解释性关键词热力图</h3>
+
+                                    <div id="explanationText" class="explanation-text">
+
+                                        <p>分析完成后，此处将显示文本的关键词热力图。根据AI权重，词汇背景色会有所不同：</p>
+
+                                        <ul style="margin: 10px 0; padding-left: 20px;">
+
+                                            <li style="color: var(--human-color);"><strong>人类倾向：</strong>浅绿背景</li>
+
+                                            <li style="color: var(--ai-color);"><strong>AI倾向：</strong>紫色背景</li>
+
+                                            <li style="font-size: 12px; color: var(--text-tertiary);"><em>提示：鼠标悬停可查看具体贡献分值</em></li>
+
+                                        </ul>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- 文本溯源结果 -->
+
+                        <div class="traceback-result">
+
+                            <div class="traceback-item">
+
+                                <div class="label">文本特征</div>
+
+                                <div class="value" id="textFeatures">
+
+                                    <p>分析完成后显示文本特征信息</p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="traceback-item">
+
+                                <div class="label">置信度分布</div>
+
+                                <div class="value" id="confidenceDistribution">
+
+                                    <p>分析完成后显示置信度分布信息</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Task B: 溯源分析结果 -->
+
+                <div class="github-card" id="taskBResults" style="display: none;">
+
+                    <h2 class="card-title">
+
+                        <i class="fas fa-fingerprint"></i>
+
+                        溯源分析结果 (Task B)
+
+                    </h2>
+
+                
+
+                    <div id="loading" style="display: none;">
+
+                        <div class="loader"></div>
+
+                        <p>正在溯源分析... 请稍候</p>
+
+                    </div>
+
+                
+
+                    <div>
+
+                        <!-- 溯源分布图 -->
+
+                        <div class="result-summary">
+
+                            <div class="chart-container large-chart">
+
+                                <h3 class="chart-title">模型来源分布</h3>
+
+                                <div id="sourceDistributionChart" style="width: 100%; height: 300px;"></div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- 溯源详细信息 -->
+
+                        <div class="result-summary">
+
+                            <div id="modelSourceInfo" class="source-info-container">
+
+                                <h3 class="chart-title">溯源分析详情</h3>
+
+                                <div class="source-details">
+
+                                    <p>分析完成后将显示详细的模型溯源信息</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- 取证记录表格 -->
+
+                <div class="github-card">
+
+                    <h2 class="card-title">
+
+                        <i class="fas fa-history"></i>
+
+                        取证记录表格
+
+                    </h2>
+
+
+
+                    <div class="forensic-history">
+
+                        <table class="history-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>ID</th>
+
+                                    <th>检测时间</th>
+
+                                    <th>文本片段</th>
+
+                                    <th>检测结果</th>
+
+                                    <th>置信度</th>
+
+                                    <th>操作</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="historyTableBody">
+
+                                <!-- 历史记录将通过JavaScript动态添加 -->
+
+                                <tr>
+
+                                    <td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 40px;">
+
+                                        <i class="fas fa-info-circle"></i>
+
+                                        <p>暂无检测记录</p>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+
+    <!-- 隐藏的设置面板 -->
+
+    <div id="settingsPanel" class="settings-panel" style="display: none;">
+
+        <div class="settings-content">
+
+            <div class="settings-header">
+
+                <h3>设置</h3>
+
+                <button class="btn btn-secondary close-settings" id="closeSettings">
+
+                    <i class="fas fa-times"></i>
+
+                </button>
+
+            </div>
+
+            <div class="settings-body">
+
+                <div class="settings-section">
+
+                    <h4>分析深度</h4>
+
+                    <div class="option-group">
+
+                        <label class="option-label">
+
+                            <input type="radio" name="analysis-depth" value="basic" checked>
+
+                            <i class="fas fa-check-circle"></i>
+
+                            基础分析
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="radio" name="analysis-depth" value="advanced">
+
+                            <i class="fas fa-check-circle"></i>
+
+                            高级分析
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="radio" name="analysis-depth" value="comprehensive">
+
+                            <i class="fas fa-check-circle"></i>
+
+                            全面分析
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="settings-section">
+
+                    <h4>模型选择</h4>
+
+                    <div class="option-group">
+
+                        <label class="option-label">
+
+                            <input type="radio" name="model-type" value="bert-base" checked>
+
+                            <i class="fas fa-brain"></i>
+
+                            BERT-Base (默认)
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="radio" name="model-type" value="bert-large">
+
+                            <i class="fas fa-brain"></i>
+
+                            BERT-Large
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="radio" name="model-type" value="roberta">
+
+                            <i class="fas fa-brain"></i>
+
+                            RoBERTa
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="settings-section">
+
+                    <h4>其他设置</h4>
+
+                    <div class="option-group">
+
+                        <label class="option-label">
+
+                            <input type="checkbox" name="auto-save" checked>
+
+                            <i class="fas fa-save"></i>
+
+                            自动保存结果
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="checkbox" name="show-details" checked>
+
+                            <i class="fas fa-info-circle"></i>
+
+                            显示详细分析
+
+                        </label>
+
+                        <label class="option-label">
+
+                            <input type="checkbox" name="enable-notifications">
+
+                            <i class="fas fa-bell"></i>
+
+                            启用通知
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>

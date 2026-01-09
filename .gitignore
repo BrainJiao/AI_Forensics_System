@@ -1,0 +1,28 @@
+# 虚拟环境
+.venv/
+venv/
+venv312/
+
+# IDE配置
+.idea/
+.vscode/
+
+# 缓存文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 数据缓存
+.cache/
+raw/.cache/
+
+# 日志文件
+*.log
+
+# 模型文件（可选，模型较大时建议不提交）
+model_training/models/
+
+# 临时文件
+*.tmp
+*.temp
